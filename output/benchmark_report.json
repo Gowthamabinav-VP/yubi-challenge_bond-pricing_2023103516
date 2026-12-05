@@ -1,0 +1,11 @@
+{
+  "total_bonds": 10000,
+  "total_wall_time_sec": "20.3302",
+  "throughput_bonds_per_sec": "491.88",
+  "p50_ms": "1.3642",
+  "p95_ms": "6.5772",
+  "p99_ms": "8.2926",
+  "round_trip_subset_count": 100,
+  "max_round_trip_error": "9.410103e-13",
+  "invariant_status": "PASS"
+}

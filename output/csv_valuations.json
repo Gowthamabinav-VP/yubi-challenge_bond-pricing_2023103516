@@ -1,0 +1,293 @@
+[
+  {
+    "isin": "INE001A07ST5",
+    "settlement_date": "2026-12-04",
+    "accrued_days": 172,
+    "accrued_interest": "3699.178082191780821917808219",
+    "clean_price": "101291.8098046253282106240748",
+    "dirty_price": "104990.9878868171090325418830",
+    "ytm": "0.0762",
+    "macaulay_duration": "5.635690710096879170452993042",
+    "modified_duration": "5.428851469123282121619297796",
+    "effective_duration": null,
+    "convexity": "38.26849994217530107850704713",
+    "dv01": "56.99804788340517798432409789",
+    "price_elasticity_of_demand": "-0.4136784819471940976673904921",
+    "key_rate_durations": null,
+    "remaining_cash_flows": 16,
+    "cash_flow_schedule": [
+      {
+        "period_index": 5,
+        "accrual_start": "2026-06-15",
+        "accrual_end": "2026-12-15",
+        "payment_date": "2026-12-15",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 6,
+        "accrual_start": "2026-12-15",
+        "accrual_end": "2027-06-15",
+        "payment_date": "2027-06-15",
+        "year_fraction": "0.4986301369863013698630136986",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3914.246575342465753424657534",
+        "principal_repayment": "0",
+        "total_cash_flow": "3914.246575342465753424657534"
+      },
+      {
+        "period_index": 7,
+        "accrual_start": "2027-06-15",
+        "accrual_end": "2027-12-15",
+        "payment_date": "2027-12-15",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 8,
+        "accrual_start": "2027-12-15",
+        "accrual_end": "2028-06-15",
+        "payment_date": "2028-06-15",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 9,
+        "accrual_start": "2028-06-15",
+        "accrual_end": "2028-12-15",
+        "payment_date": "2028-12-15",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 10,
+        "accrual_start": "2028-12-15",
+        "accrual_end": "2029-06-15",
+        "payment_date": "2029-06-15",
+        "year_fraction": "0.4986301369863013698630136986",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3914.246575342465753424657534",
+        "principal_repayment": "0",
+        "total_cash_flow": "3914.246575342465753424657534"
+      },
+      {
+        "period_index": 11,
+        "accrual_start": "2029-06-15",
+        "accrual_end": "2029-12-15",
+        "payment_date": "2029-12-17",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 12,
+        "accrual_start": "2029-12-15",
+        "accrual_end": "2030-06-15",
+        "payment_date": "2030-06-17",
+        "year_fraction": "0.4986301369863013698630136986",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3914.246575342465753424657534",
+        "principal_repayment": "0",
+        "total_cash_flow": "3914.246575342465753424657534"
+      },
+      {
+        "period_index": 13,
+        "accrual_start": "2030-06-15",
+        "accrual_end": "2030-12-15",
+        "payment_date": "2030-12-16",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 14,
+        "accrual_start": "2030-12-15",
+        "accrual_end": "2031-06-15",
+        "payment_date": "2031-06-16",
+        "year_fraction": "0.4986301369863013698630136986",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3914.246575342465753424657534",
+        "principal_repayment": "0",
+        "total_cash_flow": "3914.246575342465753424657534"
+      },
+      {
+        "period_index": 15,
+        "accrual_start": "2031-06-15",
+        "accrual_end": "2031-12-15",
+        "payment_date": "2031-12-15",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 16,
+        "accrual_start": "2031-12-15",
+        "accrual_end": "2032-06-15",
+        "payment_date": "2032-06-15",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 17,
+        "accrual_start": "2032-06-15",
+        "accrual_end": "2032-12-15",
+        "payment_date": "2032-12-15",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 18,
+        "accrual_start": "2032-12-15",
+        "accrual_end": "2033-06-15",
+        "payment_date": "2033-06-15",
+        "year_fraction": "0.4986301369863013698630136986",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3914.246575342465753424657534",
+        "principal_repayment": "0",
+        "total_cash_flow": "3914.246575342465753424657534"
+      },
+      {
+        "period_index": 19,
+        "accrual_start": "2033-06-15",
+        "accrual_end": "2033-12-15",
+        "payment_date": "2033-12-15",
+        "year_fraction": "0.5013698630136986301369863014",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3935.753424657534246575342466",
+        "principal_repayment": "0",
+        "total_cash_flow": "3935.753424657534246575342466"
+      },
+      {
+        "period_index": 20,
+        "accrual_start": "2033-12-15",
+        "accrual_end": "2034-06-15",
+        "payment_date": "2034-06-15",
+        "year_fraction": "0.4986301369863013698630136986",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3914.246575342465753424657534",
+        "principal_repayment": "100000.00",
+        "total_cash_flow": "103914.2465753424657534246575"
+      }
+    ]
+  },
+  {
+    "isin": "INE002A08112",
+    "settlement_date": "2026-12-04",
+    "accrued_days": 142,
+    "accrued_interest": "2762.191780821917808219178082",
+    "clean_price": "99450.00000000000000224825012",
+    "dirty_price": "102212.1917808219178104674282",
+    "ytm": "0.07294970417070038262608349026",
+    "macaulay_duration": "2.775702188775182804880757610",
+    "modified_duration": "2.678021741859505470058972086",
+    "effective_duration": null,
+    "convexity": "9.058267042665100917199821463",
+    "dv01": "27.37264718721545406880800357",
+    "price_elasticity_of_demand": "-0.1953608938313546696435710494",
+    "key_rate_durations": null,
+    "remaining_cash_flows": 7,
+    "cash_flow_schedule": [
+      {
+        "period_index": 8,
+        "accrual_start": "2026-07-15",
+        "accrual_end": "2027-01-15",
+        "payment_date": "2027-01-15",
+        "year_fraction": "0.5041095890410958904109589041",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3579.178082191780821917808219",
+        "principal_repayment": "0",
+        "total_cash_flow": "3579.178082191780821917808219"
+      },
+      {
+        "period_index": 9,
+        "accrual_start": "2027-01-15",
+        "accrual_end": "2027-07-15",
+        "payment_date": "2027-07-15",
+        "year_fraction": "0.4958904109589041095890410959",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3520.821917808219178082191781",
+        "principal_repayment": "0",
+        "total_cash_flow": "3520.821917808219178082191781"
+      },
+      {
+        "period_index": 10,
+        "accrual_start": "2027-07-15",
+        "accrual_end": "2028-01-15",
+        "payment_date": "2028-01-17",
+        "year_fraction": "0.5041095890410958904109589041",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3579.178082191780821917808219",
+        "principal_repayment": "0",
+        "total_cash_flow": "3579.178082191780821917808219"
+      },
+      {
+        "period_index": 11,
+        "accrual_start": "2028-01-15",
+        "accrual_end": "2028-07-15",
+        "payment_date": "2028-07-17",
+        "year_fraction": "0.4986301369863013698630136986",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3540.273972602739726027397260",
+        "principal_repayment": "0",
+        "total_cash_flow": "3540.273972602739726027397260"
+      },
+      {
+        "period_index": 12,
+        "accrual_start": "2028-07-15",
+        "accrual_end": "2029-01-15",
+        "payment_date": "2029-01-15",
+        "year_fraction": "0.5041095890410958904109589041",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3579.178082191780821917808219",
+        "principal_repayment": "0",
+        "total_cash_flow": "3579.178082191780821917808219"
+      },
+      {
+        "period_index": 13,
+        "accrual_start": "2029-01-15",
+        "accrual_end": "2029-07-15",
+        "payment_date": "2029-07-16",
+        "year_fraction": "0.4958904109589041095890410959",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3520.821917808219178082191781",
+        "principal_repayment": "0",
+        "total_cash_flow": "3520.821917808219178082191781"
+      },
+      {
+        "period_index": 14,
+        "accrual_start": "2029-07-15",
+        "accrual_end": "2030-01-15",
+        "payment_date": "2030-01-15",
+        "year_fraction": "0.5041095890410958904109589041",
+        "remaining_principal_before": "100000.00",
+        "coupon_amount": "3579.178082191780821917808219",
+        "principal_repayment": "100000.00",
+        "total_cash_flow": "103579.1780821917808219178082"
+      }
+    ]
+  }
+]

@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>High-Precision Bond Pricing Engine - Quantitative Dashboard</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1e3a8a;
+      --accent-2: #0284c7;
+      --pass-bg: #dcfce7;
+      --pass-fg: #166534;
+      --fail-bg: #fee2e2;
+      --fail-fg: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 18px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    h1 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+    .subtitle { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .header-badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge-pass, .badge-fail, .badge-live, .badge-static {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-pass, .badge-live { background: var(--pass-bg); color: var(--pass-fg); }
+    .badge-fail { background: var(--fail-bg); color: var(--fail-fg); }
+    .badge-static { background: var(--warn-bg); color: var(--warn-fg); }
+    .dot-live, .dot-static {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-live { background: #16a34a; }
+    .dot-static { background: #d97706; }
+    .mode-hint { font-size: 0.8rem; color: var(--muted); }
+    code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82em;
+    }
+    .upload-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .upload-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .upload-top h2 { margin: 0; font-size: 1rem; color: var(--ink); }
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field input[type="file"], select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 7px;
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-secondary { background: #e2e8f0; color: var(--ink); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+    }
+    .btn-outline:hover { background: #eff6ff; }
+    .status-msg {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .status-msg.error { display: block; background: var(--fail-bg); color: var(--fail-fg); }
+    .status-msg.info { display: block; background: #eff6ff; color: #1e40af; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { margin-top: 6px; font-size: 1.22rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .panel h2 { margin: 0 0 6px; font-size: 1.04rem; color: var(--ink); }
+    .panel-meta { margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); }
+    .inspector-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .inspector-select-wrap { flex: 1 1 360px; max-width: 560px; }
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .subcard {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #f8fafc;
+    }
+    .subcard h3 {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.86rem;
+    }
+    .kv:last-child { border-bottom: none; }
+    .kv span { color: var(--muted); }
+    .kv strong { font-variant-numeric: tabular-nums; text-align: right; }
+    .mono-accent { color: var(--accent); }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { background: #f1f5f9; color: #334155; font-weight: 600; }
+    tfoot th { background: #f8fafc; border-top: 2px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>High-Precision Bond Pricing Engine &mdash; Quantitative Dashboard</h1>
+        <p class="subtitle">28-Digit Decimal Fixed-Income Valuation | Zero-CDN Self-Contained Tear Sheet</p>
+      </div>
+      <div class="header-badges">
+        <span id="backend-status-badge" class="badge-static"><span class="dot-static"></span>Static Benchmark Snapshot</span>
+        <span>Invariant Status: <span id="invariant-badge" class="badge-pass">PASS</span></span>
+      </div>
+    </header>
+
+    <section class="upload-panel">
+      <div class="upload-top">
+        <h2>Interactive Valuation &amp; Batch Runner</h2>
+        <span id="backend-hint" class="mode-hint">For live uploads run: <code>python -m src.cli serve</code></span>
+      </div>
+      <div class="upload-grid">
+        <div class="field">
+          <label for="bonds-file">Bonds File (.json or .csv)</label>
+          <input id="bonds-file" type="file" accept=".json,.csv" />
+        </div>
+        <div class="field">
+          <label for="curve-file">Yield Curve File (.json or .csv, Optional)</label>
+          <input id="curve-file" type="file" accept=".json,.csv" />
+        </div>
+        <div class="btn-row">
+          <button id="btn-load-sample" type="button" class="btn-secondary">Load Sample Data</button>
+          <button id="btn-run-engine" type="button" class="btn-primary">Estimate &amp; Run Engine</button>
+        </div>
+      </div>
+      <div id="run-status-msg" class="status-msg" role="status"></div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Bonds Priced</div>
+        <div id="kpi-total-bonds" class="kpi-value">10,000</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Throughput</div>
+        <div id="kpi-throughput" class="kpi-value">491.88 bonds/sec</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">p50 Latency</div>
+        <div id="kpi-p50" class="kpi-value">1.3642 ms</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">p95 Latency</div>
+        <div id="kpi-p95" class="kpi-value">6.5772 ms</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">p99 Latency</div>
+        <div id="kpi-p99" class="kpi-value">8.2926 ms</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Max Round-Trip Error</div>
+        <div id="kpi-max-err" class="kpi-value">9.41e-13</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="inspector-bar">
+        <div class="inspector-select-wrap">
+          <label for="bond-selector" style="display:block;font-size:0.75rem;font-weight:600;color:#475569;text-transform:uppercase;margin-bottom:4px;">
+            Inspect Priced Bond (<span id="bond-count-label">1</span> loaded)
+          </label>
+          <select id="bond-selector"><option value="0" selected>INE001A07004 &mdash; NABARD (AMORTIZING, 4/yr)</option></select>
+        </div>
+        <button id="btn-download-json" type="button" class="btn-outline">Download valuations.json</button>
+      </div>
+      <div class="inspector-grid">
+        <div class="subcard">
+          <h3>Input Term Sheet</h3>
+          <div id="inspector-input"><div class='kv'><span>ISIN</span><strong>INE001A07004</strong></div><div class='kv'><span>Issuer</span><strong>NABARD</strong></div><div class='kv'><span>Face Value</span><strong>100,000.00</strong></div><div class='kv'><span>Coupon Rate</span><strong>6.6900%</strong></div><div class='kv'><span>Frequency</span><strong>4 (Quarterly)</strong></div><div class='kv'><span>Day Count</span><strong>ACT/360</strong></div><div class='kv'><span>Business Day Rule</span><strong>FOLLOWING</strong></div><div class='kv'><span>Amortization</span><strong>AMORTIZING</strong></div><div class='kv'><span>Issue / Settle / Mat</span><strong>2022-05-27 / 2026-12-04 / 2028-05-04</strong></div><div class='kv'><span>Market Quote (YTM / Px)</span><strong>8.3600% / &mdash;</strong></div></div>
+        </div>
+        <div class="subcard">
+          <h3>Engine Valuation Output</h3>
+          <div id="inspector-output"><div class='kv'><span>Clean Price</span><strong class='mono-accent'>25,026.257258</strong></div><div class='kv'><span>Dirty Price</span><strong>25,165.632258</strong></div><div class='kv'><span>Accrued Interest</span><strong>139.375000 (30d)</strong></div><div class='kv'><span>Yield to Maturity (YTM)</span><strong class='mono-accent'>6.548978%</strong></div><div class='kv'><span>Macaulay Duration</span><strong>0.779271 yrs</strong></div><div class='kv'><span>Modified Duration</span><strong>0.766718</strong></div><div class='kv'><span>Effective Duration</span><strong>0.743467</strong></div><div class='kv'><span>Convexity</span><strong>0.957569</strong></div><div class='kv'><span>DV01 (per Face)</span><strong>1.929494</strong></div><div class='kv'><span>Price Elasticity of Demand</span><strong>-0.050212</strong></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="panel" style="margin-bottom:0;">
+        <h2 id="title-price-yield">Price vs. Yield Convexity Curve (INE001A07004)</h2>
+        <p id="meta-price-yield" class="panel-meta">
+          Issuer: NABARD | Coupon: 6.69% |
+          ModDur: 0.7667 | Convexity: 0.9576
+        </p>
+        <div id="svg-price-yield-wrap"><svg viewBox="0 0 680 320" width="100%" height="auto" role="img" aria-label="Price versus Yield Convexity Curve">
+  <rect x="0" y="0" width="680" height="320" fill="#ffffff" rx="6" />
+  <line x1="78.00" y1="24.00" x2="78.00" y2="274.00" stroke="#f1f5f9" stroke-width="1" /><text x="78.00" y="292.00" text-anchor="middle" font-size="11" fill="#475569">1%</text><line x1="160.57" y1="24.00" x2="160.57" y2="274.00" stroke="#f1f5f9" stroke-width="1" /><text x="160.57" y="292.00" text-anchor="middle" font-size="11" fill="#475569">3%</text><line x1="243.14" y1="24.00" x2="243.14" y2="274.00" stroke="#f1f5f9" stroke-width="1" /><text x="243.14" y="292.00" text-anchor="middle" font-size="11" fill="#475569">5%</text><line x1="325.71" y1="24.00" x2="325.71" y2="274.00" stroke="#f1f5f9" stroke-width="1" /><text x="325.71" y="292.00" text-anchor="middle" font-size="11" fill="#475569">7%</text><line x1="408.29" y1="24.00" x2="408.29" y2="274.00" stroke="#f1f5f9" stroke-width="1" /><text x="408.29" y="292.00" text-anchor="middle" font-size="11" fill="#475569">9%</text><line x1="490.86" y1="24.00" x2="490.86" y2="274.00" stroke="#f1f5f9" stroke-width="1" /><text x="490.86" y="292.00" text-anchor="middle" font-size="11" fill="#475569">11%</text><line x1="573.43" y1="24.00" x2="573.43" y2="274.00" stroke="#f1f5f9" stroke-width="1" /><text x="573.43" y="292.00" text-anchor="middle" font-size="11" fill="#475569">13%</text><line x1="656.00" y1="24.00" x2="656.00" y2="274.00" stroke="#f1f5f9" stroke-width="1" /><text x="656.00" y="292.00" text-anchor="middle" font-size="11" fill="#475569">15%</text>
+  <line x1="78.00" y1="274.00" x2="656.00" y2="274.00" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="278.00" text-anchor="end" font-size="11" fill="#475569">23,265</text><line x1="78.00" y1="211.50" x2="656.00" y2="211.50" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="215.50" text-anchor="end" font-size="11" fill="#475569">24,036</text><line x1="78.00" y1="149.00" x2="656.00" y2="149.00" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="153.00" text-anchor="end" font-size="11" fill="#475569">24,807</text><line x1="78.00" y1="86.50" x2="656.00" y2="86.50" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="90.50" text-anchor="end" font-size="11" fill="#475569">25,577</text><line x1="78.00" y1="24.00" x2="656.00" y2="24.00" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="28.00" text-anchor="end" font-size="11" fill="#475569">26,348</text>
+  <line x1="78.00" y1="24.00" x2="78.00" y2="274.00" stroke="#94a3b8" stroke-width="1.5" />
+  <line x1="78.00" y1="274.00" x2="656.00" y2="274.00" stroke="#94a3b8" stroke-width="1.5" />
+  <line x1="245.16" y1="107.71" x2="369.02" y2="154.66" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,4" />
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="78.00,41.24 98.64,49.61 119.29,57.92 139.93,66.18 160.57,74.39 181.21,82.54 201.86,90.65 222.50,98.70 243.14,106.70 263.79,114.66 284.43,122.56 305.07,130.41 325.71,138.22 346.36,145.98 367.00,153.68 387.64,161.35 408.29,168.96 428.93,176.53 449.57,184.05 470.21,191.52 490.86,198.95 511.50,206.33 532.14,213.67 552.79,220.96 573.43,228.21 594.07,235.41 614.71,242.57 635.36,249.69 656.00,256.76" />
+  <circle cx="307.09" cy="131.18" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
+  <text x="317.09" y="119.18" font-size="11" font-weight="600" fill="#0f172a">YTM 6.55% | Px 25,026.26</text>
+  <text x="367.00" y="312.00" text-anchor="middle" font-size="12" fill="#334155">Annualized Yield to Maturity (%)</text>
+  <text x="16" y="149.00" text-anchor="middle" font-size="12" fill="#334155" transform="rotate(-90 16 149.00)">Clean Price</text>
+</svg></div>
+      </div>
+      <div class="panel" style="margin-bottom:0;">
+        <h2 id="title-cash-flow">Future Cash-Flow &amp; Principal Amortization Schedule</h2>
+        <p id="meta-cash-flow" class="panel-meta">
+          Structure: AMORTIZING | Freq: 4/yr |
+          Remaining Flows: 6 | Dirty Px: 25,165.63
+        </p>
+        <div id="svg-cash-flow-wrap"><svg viewBox="0 0 680 320" width="100%" height="auto" role="img" aria-label="Future Cash-Flow and Principal Amortization Chart">
+  <rect x="0" y="0" width="680" height="320" fill="#ffffff" rx="6" />
+  <line x1="78.00" y1="272.00" x2="656.00" y2="272.00" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="276.00" text-anchor="end" font-size="11" fill="#475569">0</text><line x1="78.00" y1="211.50" x2="656.00" y2="211.50" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="215.50" text-anchor="end" font-size="11" fill="#475569">1,263</text><line x1="78.00" y1="151.00" x2="656.00" y2="151.00" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="155.00" text-anchor="end" font-size="11" fill="#475569">2,527</text><line x1="78.00" y1="90.50" x2="656.00" y2="90.50" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="94.50" text-anchor="end" font-size="11" fill="#475569">3,790</text><line x1="78.00" y1="30.00" x2="656.00" y2="30.00" stroke="#e2e8f0" stroke-width="1" /><text x="70.00" y="34.00" text-anchor="end" font-size="11" fill="#475569">5,053</text>
+  <line x1="78.00" y1="30.00" x2="78.00" y2="272.00" stroke="#94a3b8" stroke-width="1.5" />
+  <line x1="78.00" y1="272.00" x2="656.00" y2="272.00" stroke="#94a3b8" stroke-width="1.5" />
+  <rect x="108.17" y="251.53" width="36.00" height="20.47" fill="#0ea5e9" rx="1" /><rect x="108.17" y="52.00" width="36.00" height="199.53" fill="#1e3a8a" rx="1" /><text x="126.17" y="288.00" text-anchor="middle" font-size="10" fill="#475569">P19</text><rect x="204.50" y="255.50" width="36.00" height="16.50" fill="#0ea5e9" rx="1" /><rect x="204.50" y="55.97" width="36.00" height="199.53" fill="#1e3a8a" rx="1" /><text x="222.50" y="288.00" text-anchor="middle" font-size="10" fill="#475569">P20</text><rect x="300.83" y="258.35" width="36.00" height="13.65" fill="#0ea5e9" rx="1" /><rect x="300.83" y="58.82" width="36.00" height="199.53" fill="#1e3a8a" rx="1" /><text x="318.83" y="288.00" text-anchor="middle" font-size="10" fill="#475569">P21</text><rect x="397.17" y="261.77" width="36.00" height="10.23" fill="#0ea5e9" rx="1" /><rect x="397.17" y="62.23" width="36.00" height="199.53" fill="#1e3a8a" rx="1" /><text x="415.17" y="288.00" text-anchor="middle" font-size="10" fill="#475569">P22</text><rect x="493.50" y="265.18" width="36.00" height="6.82" fill="#0ea5e9" rx="1" /><rect x="493.50" y="65.65" width="36.00" height="199.53" fill="#1e3a8a" rx="1" /><text x="511.50" y="288.00" text-anchor="middle" font-size="10" fill="#475569">P23</text><rect x="589.83" y="268.66" width="36.00" height="3.34" fill="#0ea5e9" rx="1" /><rect x="589.83" y="69.13" width="36.00" height="199.53" fill="#1e3a8a" rx="1" /><text x="607.83" y="288.00" text-anchor="middle" font-size="10" fill="#475569">P24</text>
+  <rect x="88.00" y="8" width="12" height="12" fill="#0ea5e9" rx="2" />
+  <text x="105.00" y="18" font-size="11" fill="#334155">Coupon Amount</text>
+  <rect x="213.00" y="8" width="12" height="12" fill="#1e3a8a" rx="2" />
+  <text x="230.00" y="18" font-size="11" fill="#334155">Principal Repayment</text>
+  <text x="367.00" y="312.00" text-anchor="middle" font-size="12" fill="#334155">Future Cash-Flow Period</text>
+  <text x="16" y="151.00" text-anchor="middle" font-size="12" fill="#334155" transform="rotate(-90 16 151.00)">Cash Flow Amount</text>
+</svg></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:18px;">
+      <h2 id="title-krd">Key Rate Duration (KRD) Breakdown &mdash; INE001A07004</h2>
+      <p class="panel-meta">
+        Verifies additive decomposition of Effective Duration across all interpolated spot-curve tenor nodes.
+      </p>
+      <div id="krd-table-wrap"><table>
+  <thead>
+    <tr><th>Tenor Node</th><th>Spot Rate</th><th>KRD</th><th>Share of Effective Duration</th></tr>
+  </thead>
+  <tbody><tr><td>0.25Y</td><td>6.45%</td><td>0.053858</td><td>7.24%</td></tr><tr><td>0.5Y</td><td>6.58%</td><td>0.142673</td><td>19.19%</td></tr><tr><td>1.0Y</td><td>6.72%</td><td>0.429089</td><td>57.71%</td></tr><tr><td>2.0Y</td><td>6.86%</td><td>0.117847</td><td>15.85%</td></tr><tr><td>3.0Y</td><td>6.98%</td><td>0.000000</td><td>0.00%</td></tr><tr><td>5.0Y</td><td>7.12%</td><td>0.000000</td><td>0.00%</td></tr><tr><td>7.0Y</td><td>7.25%</td><td>0.000000</td><td>0.00%</td></tr><tr><td>10.0Y</td><td>7.36%</td><td>0.000000</td><td>0.00%</td></tr><tr><td>15.0Y</td><td>7.48%</td><td>0.000000</td><td>0.00%</td></tr></tbody>
+  <tfoot>
+    <tr><th>Sum(KRDs)</th><th>Effective Dur: 0.743467</th><th>0.743467</th><th>&Delta; = 2.10e-9 <span class="badge-pass">MATCH</span></th></tr>
+  </tfoot>
+</table></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const INITIAL_STATE = {"metrics": {"total_bonds": 10000, "total_wall_time_sec": "20.3302", "throughput_bonds_per_sec": "491.88", "p50_ms": "1.3642", "p95_ms": "6.5772", "p99_ms": "8.2926", "round_trip_subset_count": 100, "max_round_trip_error": "9.410103e-13", "invariant_status": "PASS"}, "bonds": [{"isin": "INE001A07004", "issuer": "NABARD", "face_value": "100000.00", "coupon_rate": "0.0669", "frequency": 4, "day_count": "ACT/360", "business_day_rule": "FOLLOWING", "amortization": "AMORTIZING", "issue_date": "2022-05-27", "maturity_date": "2028-05-04", "settlement_date": "2026-12-04", "market_ytm": "0.0836", "market_clean_price": null}], "valuations": [{"isin": "INE001A07004", "settlement_date": "2026-12-04", "accrued_days": 30, "accrued_interest": "139.3749999999999999999999997", "clean_price": "25026.25725822315557668927086", "dirty_price": "25165.63225822315557668927086", "ytm": "0.06548978343059358018177794647", "macaulay_duration": "0.7792710726674494604220158704", "modified_duration": "0.7667180233421961555147883752", "effective_duration": "0.7434673589742169149107757525", "convexity": "0.9575693096322179227475348438", "dv01": "1.929494382118146594644352855", "price_elasticity_of_demand": "-0.05021219730101321962890997945", "key_rate_durations": {"0.25": "0.05385783676101986895638193424", "0.5": "0.1426734129785900581145171017", "1.0": "0.4290890163363350489305033374", "2.0": "0.1178470907947444968883481937", "3.0": "0E+4", "5.0": "0E+4", "7.0": "0E+4", "10.0": "0E+4", "15.0": "0E+4"}, "remaining_cash_flows": 6, "cash_flow_schedule": [{"period_index": 19, "accrual_start": "2026-11-04", "accrual_end": "2027-02-04", "payment_date": "2027-02-04", "year_fraction": "0.2555555555555555555555555556", "remaining_principal_before": "24999.99999999999999999999994", "coupon_amount": "427.4166666666666666666666657", "principal_repayment": "4166.666666666666666666666667", "total_cash_flow": "4594.083333333333333333333333"}, {"period_index": 20, "accrual_start": "2027-02-04", "accrual_end": "2027-05-04", "payment_date": "2027-05-04", "year_fraction": "0.2472222222222222222222222222", "remaining_principal_before": "20833.33333333333333333333327", "coupon_amount": "344.5659722222222222222222212", "principal_repayment": "4166.666666666666666666666667", "total_cash_flow": "4511.232638888888888888888888"}, {"period_index": 21, "accrual_start": "2027-05-04", "accrual_end": "2027-08-04", "payment_date": "2027-08-04", "year_fraction": "0.2555555555555555555555555556", "remaining_principal_before": "16666.66666666666666666666660", "coupon_amount": "284.9444444444444444444444435", "principal_repayment": "4166.666666666666666666666667", "total_cash_flow": "4451.611111111111111111111110"}, {"period_index": 22, "accrual_start": "2027-08-04", "accrual_end": "2027-11-04", "payment_date": "2027-11-04", "year_fraction": "0.2555555555555555555555555556", "remaining_principal_before": "12499.99999999999999999999993", "coupon_amount": "213.7083333333333333333333322", "principal_repayment": "4166.666666666666666666666667", "total_cash_flow": "4380.374999999999999999999999"}, {"period_index": 23, "accrual_start": "2027-11-04", "accrual_end": "2028-02-04", "payment_date": "2028-02-04", "year_fraction": "0.2555555555555555555555555556", "remaining_principal_before": "8333.333333333333333333333263", "coupon_amount": "142.4722222222222222222222210", "principal_repayment": "4166.666666666666666666666667", "total_cash_flow": "4309.138888888888888888888888"}, {"period_index": 24, "accrual_start": "2028-02-04", "accrual_end": "2028-05-04", "payment_date": "2028-05-04", "year_fraction": "0.25", "remaining_principal_before": "4166.666666666666666666666596", "coupon_amount": "69.68749999999999999999999882", "principal_repayment": "4166.666666666666666666666596", "total_cash_flow": "4236.354166666666666666666595"}]}], "curve_points": [["0.25", "0.0645"], ["0.5", "0.0658"], ["1.0", "0.0672"], ["2.0", "0.0686"], ["3.0", "0.0698"], ["5.0", "0.0712"], ["7.0", "0.0725"], ["10.0", "0.0736"], ["15.0", "0.0748"]], "selected_index": 0, "is_live_server": false};
+      let STATE = JSON.parse(JSON.stringify(INITIAL_STATE));
+      const isFileProto = window.location.protocol === "file:";
+      const liveConnected = Boolean(STATE.is_live_server) && !isFileProto;
+
+      const els = {
+        badge: document.getElementById("backend-status-badge"),
+        hint: document.getElementById("backend-hint"),
+        invBadge: document.getElementById("invariant-badge"),
+        bondsFile: document.getElementById("bonds-file"),
+        curveFile: document.getElementById("curve-file"),
+        btnSample: document.getElementById("btn-load-sample"),
+        btnRun: document.getElementById("btn-run-engine"),
+        btnDownload: document.getElementById("btn-download-json"),
+        statusMsg: document.getElementById("run-status-msg"),
+        selector: document.getElementById("bond-selector"),
+        bondCountLabel: document.getElementById("bond-count-label"),
+        inputBox: document.getElementById("inspector-input"),
+        outputBox: document.getElementById("inspector-output"),
+        svgPyWrap: document.getElementById("svg-price-yield-wrap"),
+        svgCfWrap: document.getElementById("svg-cash-flow-wrap"),
+        krdWrap: document.getElementById("krd-table-wrap"),
+        titlePy: document.getElementById("title-price-yield"),
+        metaPy: document.getElementById("meta-price-yield"),
+        metaCf: document.getElementById("meta-cash-flow"),
+        titleKrd: document.getElementById("title-krd"),
+        kpiTotal: document.getElementById("kpi-total-bonds"),
+        kpiThru: document.getElementById("kpi-throughput"),
+        kpiP50: document.getElementById("kpi-p50"),
+        kpiP95: document.getElementById("kpi-p95"),
+        kpiP99: document.getElementById("kpi-p99"),
+        kpiErr: document.getElementById("kpi-max-err")
+      };
+
+      if (!liveConnected && els.badge && els.hint) {
+        els.badge.className = "badge-static";
+        els.badge.innerHTML = '<span class="dot-static"></span>Static Benchmark Snapshot';
+        els.hint.innerHTML = 'For live uploads run: <code>python -m src.cli serve</code>';
+      }
+
+      function esc(v) {
+        return String(v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function fmtNum(v, places) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return String(v);
+        return n.toLocaleString("en-US", {
+          minimumFractionDigits: places,
+          maximumFractionDigits: places
+        });
+      }
+
+      function setStatus(text, kind) {
+        els.statusMsg.textContent = text;
+        els.statusMsg.className = "status-msg " + kind;
+      }
+
+      function clearStatus() {
+        els.statusMsg.textContent = "";
+        els.statusMsg.className = "status-msg";
+      }
+
+      function parseYmd(s) {
+        const p = s.split("-").map(Number);
+        return { y: p[0], m: p[1], d: p[2], ms: Date.UTC(p[0], p[1] - 1, p[2]) };
+      }
+
+      function isLeap(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+      }
+
+      function yearFrac(startStr, endStr, conv) {
+        if (startStr === endStr) return 0;
+        const s = parseYmd(startStr);
+        const e = parseYmd(endStr);
+        const days = (e.ms - s.ms) / 86400000;
+        if (conv === "ACT/365F") return days / 365;
+        if (conv === "ACT/360") return days / 360;
+        if (conv === "30/360") {
+          const d1 = Math.min(s.d, 30);
+          const d2 = (e.d === 31 && d1 === 30) ? 30 : e.d;
+          return (360 * (e.y - s.y) + 30 * (e.m - s.m) + (d2 - d1)) / 360;
+        }
+        if (s.y === e.y) return days / (isLeap(s.y) ? 366 : 365);
+        const dStart = (Date.UTC(s.y + 1, 0, 1) - s.ms) / 86400000;
+        const dEnd = (e.ms - Date.UTC(e.y, 0, 1)) / 86400000;
+        return dStart / (isLeap(s.y) ? 366 : 365) + (e.y - s.y - 1) + dEnd / (isLeap(e.y) ? 366 : 365);
+      }
+
+      function scaleCoord(v, vMin, vMax, px0, px1) {
+        if (vMax === vMin) return (px0 + px1) / 2;
+        return px0 + ((v - vMin) / (vMax - vMin)) * (px1 - px0);
+      }
+
+      function renderPriceYieldSvg(bond, val) {
+        const W = 680, H = 320, padL = 78, padR = 24, padT = 24, padB = 46;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const freq = bond.frequency > 0 ? bond.frequency : 1;
+        const accrued = Number(val.accrued_interest);
+        const flows = (val.cash_flow_schedule || []).map(cf => ({
+          t: yearFrac(bond.settlement_date, cf.payment_date, bond.day_count),
+          amt: Number(cf.total_cash_flow)
+        }));
+
+        const pts = [];
+        for (let bps = 100; bps <= 1500; bps += 50) {
+          const y = bps / 10000;
+          const base = 1 + y / freq;
+          let dirty = 0;
+          for (const f of flows) {
+            dirty += f.amt * Math.pow(base, -freq * f.t);
+          }
+          pts.push([y, dirty - accrued]);
+        }
+
+        const curY = Number(val.ytm);
+        const curP = Number(val.clean_price);
+        const yMin = Math.min(pts[0][0], curY);
+        const yMax = Math.max(pts[pts.length - 1][0], curY);
+        const prices = pts.map(p => p[1]).concat([curP]);
+        const rawMin = Math.min(...prices), rawMax = Math.max(...prices);
+        const span = rawMax - rawMin;
+        const margin = span > 0 ? span * 0.08 : 10;
+        const pMin = rawMin - margin, pMax = rawMax + margin;
+
+        const poly = pts.map(([y, p]) =>
+          scaleCoord(y, yMin, yMax, padL, padL + plotW).toFixed(2) + "," +
+          scaleCoord(p, pMin, pMax, padT + plotH, padT).toFixed(2)
+        ).join(" ");
+
+        const curPx = scaleCoord(curY, yMin, yMax, padL, padL + plotW);
+        const curPy = scaleCoord(curP, pMin, pMax, padT + plotH, padT);
+
+        const sDy = 0.015;
+        const sDp = -Number(val.modified_duration) * Number(val.dirty_price) * sDy;
+        const t1Y = Math.max(yMin, curY - sDy), t2Y = Math.min(yMax, curY + sDy);
+        const t1P = curP - sDp * ((curY - t1Y) / sDy);
+        const t2P = curP + sDp * ((t2Y - curY) / sDy);
+
+        let grid = "";
+        for (let step = 0; step <= 4; step++) {
+          const gv = pMin + (step / 4) * (pMax - pMin);
+          const gy = scaleCoord(gv, pMin, pMax, padT + plotH, padT);
+          grid += `<line x1="${padL}" y1="${gy.toFixed(2)}" x2="${padL + plotW}" y2="${gy.toFixed(2)}" stroke="#e2e8f0" stroke-width="1" />`;
+          grid += `<text x="${padL - 8}" y="${(gy + 4).toFixed(2)}" text-anchor="end" font-size="11" fill="#475569">${fmtNum(gv, 0)}</text>`;
+        }
+        let xTicks = "";
+        for (const pct of [1, 3, 5, 7, 9, 11, 13, 15]) {
+          const yv = pct / 100;
+          if (yv >= yMin && yv <= yMax) {
+            const gx = scaleCoord(yv, yMin, yMax, padL, padL + plotW);
+            xTicks += `<line x1="${gx.toFixed(2)}" y1="${padT}" x2="${gx.toFixed(2)}" y2="${padT + plotH}" stroke="#f1f5f9" stroke-width="1" />`;
+            xTicks += `<text x="${gx.toFixed(2)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" fill="#475569">${pct}%</text>`;
+          }
+        }
+        const lblX = Math.min(curPx + 10, padL + plotW - 155);
+        const lblY = Math.max(curPy - 12, padT + 16);
+
+        return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" role="img" aria-label="Price versus Yield Convexity Curve">
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff" rx="6" />
+          ${xTicks}${grid}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1.5" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1.5" />
+          <line x1="${scaleCoord(t1Y, yMin, yMax, padL, padL + plotW).toFixed(2)}" y1="${scaleCoord(t1P, pMin, pMax, padT + plotH, padT).toFixed(2)}"
+                x2="${scaleCoord(t2Y, yMin, yMax, padL, padL + plotW).toFixed(2)}" y2="${scaleCoord(t2P, pMin, pMax, padT + plotH, padT).toFixed(2)}"
+                stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,4" />
+          <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${poly}" />
+          <circle cx="${curPx.toFixed(2)}" cy="${curPy.toFixed(2)}" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
+          <text x="${lblX.toFixed(2)}" y="${lblY.toFixed(2)}" font-size="11" font-weight="600" fill="#0f172a">YTM ${fmtNum(curY * 100, 2)}% | Px ${fmtNum(curP, 2)}</text>
+          <text x="${(padL + plotW / 2).toFixed(2)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#334155">Annualized Yield to Maturity (%)</text>
+          <text x="16" y="${(padT + plotH / 2).toFixed(2)}" text-anchor="middle" font-size="12" fill="#334155" transform="rotate(-90 16 ${(padT + plotH / 2).toFixed(2)})">Clean Price</text>
+        </svg>`;
+      }
+
+      function renderCashFlowSvg(val) {
+        const W = 680, H = 320, padL = 78, padR = 24, padT = 30, padB = 48;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const flows = val.cash_flow_schedule || [];
+        if (!flows.length) {
+          return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto"><text x="340" y="160" text-anchor="middle" font-size="13" fill="#64748b">No future cash flows remaining.</text></svg>`;
+        }
+        const maxCf = Math.max(...flows.map(f => Number(f.total_cash_flow)));
+        const cfMax = maxCf > 0 ? maxCf * 1.1 : 1;
+        const n = flows.length;
+        const slotW = plotW / n;
+        const barW = Math.min(36, slotW * 0.72);
+        const stride = Math.max(1, Math.ceil(n / 12));
+        const baseY = padT + plotH;
+
+        let grid = "";
+        for (let s = 0; s <= 4; s++) {
+          const gv = (s / 4) * cfMax;
+          const gy = scaleCoord(gv, 0, cfMax, baseY, padT);
+          grid += `<line x1="${padL}" y1="${gy.toFixed(2)}" x2="${padL + plotW}" y2="${gy.toFixed(2)}" stroke="#e2e8f0" stroke-width="1" />`;
+          grid += `<text x="${padL - 8}" y="${(gy + 4).toFixed(2)}" text-anchor="end" font-size="11" fill="#475569">${fmtNum(gv, 0)}</text>`;
+        }
+
+        let bars = "";
+        flows.forEach((cf, idx) => {
+          const cx = padL + (idx + 0.5) * slotW;
+          const bx = cx - barW / 2;
+          const cAmt = Number(cf.coupon_amount);
+          const pAmt = Number(cf.principal_repayment);
+          const cH = (cAmt / cfMax) * plotH;
+          const pH = (pAmt / cfMax) * plotH;
+          const cY = baseY - cH;
+          const pY = cY - pH;
+          if (cAmt > 0) bars += `<rect x="${bx.toFixed(2)}" y="${cY.toFixed(2)}" width="${barW.toFixed(2)}" height="${cH.toFixed(2)}" fill="#0ea5e9" rx="1" />`;
+          if (pAmt > 0) bars += `<rect x="${bx.toFixed(2)}" y="${pY.toFixed(2)}" width="${barW.toFixed(2)}" height="${pH.toFixed(2)}" fill="#1e3a8a" rx="1" />`;
+          if (idx % stride === 0 || idx === n - 1) {
+            bars += `<text x="${cx.toFixed(2)}" y="${baseY + 16}" text-anchor="middle" font-size="10" fill="#475569">P${cf.period_index}</text>`;
+          }
+        });
+
+        return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" role="img" aria-label="Future Cash-Flow and Principal Amortization Chart">
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff" rx="6" />
+          ${grid}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${baseY}" stroke="#94a3b8" stroke-width="1.5" />
+          <line x1="${padL}" y1="${baseY}" x2="${padL + plotW}" y2="${baseY}" stroke="#94a3b8" stroke-width="1.5" />
+          ${bars}
+          <rect x="${padL + 10}" y="8" width="12" height="12" fill="#0ea5e9" rx="2" />
+          <text x="${padL + 27}" y="18" font-size="11" fill="#334155">Coupon Amount</text>
+          <rect x="${padL + 135}" y="8" width="12" height="12" fill="#1e3a8a" rx="2" />
+          <text x="${padL + 152}" y="18" font-size="11" fill="#334155">Principal Repayment</text>
+          <text x="${(padL + plotW / 2).toFixed(2)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#334155">Future Cash-Flow Period</text>
+          <text x="16" y="${(padT + plotH / 2).toFixed(2)}" text-anchor="middle" font-size="12" fill="#334155" transform="rotate(-90 16 ${(padT + plotH / 2).toFixed(2)})">Cash Flow Amount</text>
+        </svg>`;
+      }
+
+      function renderKrdTable(val, curvePts) {
+        const krds = val.key_rate_durations;
+        if (!krds) {
+          return '<p class="panel-meta">Yield curve not supplied for this valuation (priced directly from flat market quote; KRDs omitted).</p>';
+        }
+        const eff = Number(val.effective_duration || 0);
+        let krdSum = 0;
+        let rows = "";
+        const seen = new Set();
+        for (const [tenor, rate] of curvePts) {
+          const key = String(tenor);
+          seen.add(key);
+          const kv = Number(krds[key] || 0);
+          krdSum += kv;
+          const share = eff !== 0 ? (kv / eff) * 100 : 0;
+          rows += `<tr><td>${esc(key)}Y</td><td>${fmtNum(Number(rate) * 100, 2)}%</td><td>${fmtNum(kv, 6)}</td><td>${fmtNum(share, 2)}%</td></tr>`;
+        }
+        for (const [key, rawKv] of Object.entries(krds)) {
+          if (!seen.has(key)) {
+            const kv = Number(rawKv);
+            krdSum += kv;
+            const share = eff !== 0 ? (kv / eff) * 100 : 0;
+            rows += `<tr><td>${esc(key)}Y</td><td>-</td><td>${fmtNum(kv, 6)}</td><td>${fmtNum(share, 2)}%</td></tr>`;
+          }
+        }
+        const diff = Math.abs(krdSum - eff);
+        const ok = diff <= 1e-6;
+        return `<table>
+          <thead><tr><th>Tenor Node</th><th>Spot Rate</th><th>KRD</th><th>Share of Effective Duration</th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr><th>Sum(KRDs)</th><th>Effective Dur: ${fmtNum(eff, 6)}</th><th>${fmtNum(krdSum, 6)}</th><th>&Delta; = ${diff.toExponential(2)} <span class="${ok ? "badge-pass" : "badge-fail"}">${ok ? "MATCH" : "MISMATCH"}</span></th></tr></tfoot>
+        </table>`;
+      }
+
+      function renderInspector(bond, val) {
+        const freqMap = { 0: "0 (Zero-Coupon)", 1: "1 (Annual)", 2: "2 (Semi-Annual)", 4: "4 (Quarterly)", 12: "12 (Monthly)" };
+        const mktYtm = bond.market_ytm != null ? fmtNum(Number(bond.market_ytm) * 100, 4) + "%" : "&mdash;";
+        const mktPx = bond.market_clean_price != null ? fmtNum(bond.market_clean_price, 4) : "&mdash;";
+        const effTxt = val.effective_duration != null ? fmtNum(val.effective_duration, 6) : "&mdash;";
+
+        els.inputBox.innerHTML = [
+          `<div class="kv"><span>ISIN</span><strong>${esc(bond.isin)}</strong></div>`,
+          `<div class="kv"><span>Issuer</span><strong>${esc(bond.issuer)}</strong></div>`,
+          `<div class="kv"><span>Face Value</span><strong>${fmtNum(bond.face_value, 2)}</strong></div>`,
+          `<div class="kv"><span>Coupon Rate</span><strong>${fmtNum(Number(bond.coupon_rate) * 100, 4)}%</strong></div>`,
+          `<div class="kv"><span>Frequency</span><strong>${esc(freqMap[bond.frequency] || bond.frequency)}</strong></div>`,
+          `<div class="kv"><span>Day Count</span><strong>${esc(bond.day_count)}</strong></div>`,
+          `<div class="kv"><span>Business Day Rule</span><strong>${esc(bond.business_day_rule)}</strong></div>`,
+          `<div class="kv"><span>Amortization</span><strong>${esc(bond.amortization)}</strong></div>`,
+          `<div class="kv"><span>Issue / Settle / Mat</span><strong>${esc(bond.issue_date)} / ${esc(bond.settlement_date)} / ${esc(bond.maturity_date)}</strong></div>`,
+          `<div class="kv"><span>Market Quote (YTM / Px)</span><strong>${mktYtm} / ${mktPx}</strong></div>`
+        ].join("");
+
+        els.outputBox.innerHTML = [
+          `<div class="kv"><span>Clean Price</span><strong class="mono-accent">${fmtNum(val.clean_price, 6)}</strong></div>`,
+          `<div class="kv"><span>Dirty Price</span><strong>${fmtNum(val.dirty_price, 6)}</strong></div>`,
+          `<div class="kv"><span>Accrued Interest</span><strong>${fmtNum(val.accrued_interest, 6)} (${val.accrued_days}d)</strong></div>`,
+          `<div class="kv"><span>Yield to Maturity (YTM)</span><strong class="mono-accent">${fmtNum(Number(val.ytm) * 100, 6)}%</strong></div>`,
+          `<div class="kv"><span>Macaulay Duration</span><strong>${fmtNum(val.macaulay_duration, 6)} yrs</strong></div>`,
+          `<div class="kv"><span>Modified Duration</span><strong>${fmtNum(val.modified_duration, 6)}</strong></div>`,
+          `<div class="kv"><span>Effective Duration</span><strong>${effTxt}</strong></div>`,
+          `<div class="kv"><span>Convexity</span><strong>${fmtNum(val.convexity, 6)}</strong></div>`,
+          `<div class="kv"><span>DV01 (per Face)</span><strong>${fmtNum(val.dv01, 6)}</strong></div>`,
+          `<div class="kv"><span>Price Elasticity of Demand</span><strong>${fmtNum(val.price_elasticity_of_demand, 6)}</strong></div>`
+        ].join("");
+      }
+
+      function updateViewForIndex(idx) {
+        const bond = STATE.bonds[idx];
+        const val = STATE.valuations[idx];
+        if (!bond || !val) return;
+        STATE.selected_index = idx;
+        renderInspector(bond, val);
+        els.titlePy.textContent = `Price vs. Yield Convexity Curve (${bond.isin})`;
+        els.metaPy.textContent = `Issuer: ${bond.issuer} | Coupon: ${fmtNum(Number(bond.coupon_rate) * 100, 2)}% | ModDur: ${fmtNum(val.modified_duration, 4)} | Convexity: ${fmtNum(val.convexity, 4)}`;
+        els.metaCf.textContent = `Structure: ${bond.amortization} | Freq: ${bond.frequency}/yr | Remaining Flows: ${val.remaining_cash_flows} | Dirty Px: ${fmtNum(val.dirty_price, 2)}`;
+        els.titleKrd.innerHTML = `Key Rate Duration (KRD) Breakdown &mdash; ${esc(bond.isin)}`;
+        els.svgPyWrap.innerHTML = renderPriceYieldSvg(bond, val);
+        els.svgCfWrap.innerHTML = renderCashFlowSvg(val);
+        els.krdWrap.innerHTML = renderKrdTable(val, STATE.curve_points || []);
+      }
+
+      function applyState(nextState) {
+        STATE = nextState;
+        const m = STATE.metrics || {};
+        const total = m.total_bonds ?? m.count ?? STATE.valuations.length;
+        els.kpiTotal.textContent = Number(total).toLocaleString("en-US");
+        els.kpiThru.textContent = fmtNum(m.throughput_bonds_per_sec || 0, 2) + " bonds/sec";
+        els.kpiP50.textContent = fmtNum(m.p50_ms || 0, 4) + " ms";
+        els.kpiP95.textContent = fmtNum(m.p95_ms || 0, 4) + " ms";
+        els.kpiP99.textContent = fmtNum(m.p99_ms || 0, 4) + " ms";
+        els.kpiErr.textContent = Number(m.max_round_trip_error || 0).toExponential(2);
+        const inv = String(m.invariant_status || "PASS");
+        els.invBadge.textContent = inv;
+        els.invBadge.className = inv.toUpperCase() === "PASS" ? "badge-pass" : "badge-fail";
+
+        els.bondCountLabel.textContent = String(total);
+        els.selector.innerHTML = STATE.bonds.slice(0, 500).map((b, i) =>
+          `<option value="${i}">${esc(b.isin)} &mdash; ${esc(b.issuer)} (${esc(b.amortization)}, ${b.frequency}/yr)</option>`
+        ).join("");
+        const idx = Math.min(STATE.selected_index || 0, Math.max(0, STATE.bonds.length - 1));
+        els.selector.value = String(idx);
+        updateViewForIndex(idx);
+      }
+
+      els.selector.addEventListener("change", (ev) => {
+        updateViewForIndex(Number(ev.target.value));
+      });
+
+      els.btnDownload.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(STATE.valuations, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "valuations.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      els.btnSample.addEventListener("click", async () => {
+        els.bondsFile.value = "";
+        els.curveFile.value = "";
+        clearStatus();
+        applyState(JSON.parse(JSON.stringify(INITIAL_STATE)));
+        setStatus("Sample portfolio and INR yield curve loaded.", "info");
+      });
+
+      els.btnRun.addEventListener("click", async () => {
+        clearStatus();
+        if (!liveConnected) {
+          setStatus("Static snapshot mode: start the live backend with `python -m src.cli serve` to upload and price custom files.", "error");
+          return;
+        }
+        const bFile = els.bondsFile.files[0];
+        const cFile = els.curveFile.files[0];
+        let bondsContent, bondsExt, curveContent = null, curveExt = null;
+
+        if (bFile) {
+          bondsContent = await bFile.text();
+          bondsExt = bFile.name.toLowerCase().endsWith(".csv") ? ".csv" : ".json";
+        } else {
+          bondsContent = JSON.stringify(INITIAL_STATE.bonds);
+          bondsExt = ".json";
+        }
+
+        if (cFile) {
+          curveContent = await cFile.text();
+          curveExt = cFile.name.toLowerCase().endsWith(".csv") ? ".csv" : ".json";
+        } else if (!bFile && INITIAL_STATE.curve_points && INITIAL_STATE.curve_points.length) {
+          const spotRates = {};
+          for (const [t, r] of INITIAL_STATE.curve_points) spotRates[t] = r;
+          curveContent = JSON.stringify({
+            valuation_date: INITIAL_STATE.bonds[0].settlement_date,
+            day_count: "ACT/365F",
+            spot_rates: spotRates
+          });
+          curveExt = ".json";
+        }
+
+        els.btnRun.disabled = true;
+        try {
+          const resp = await fetch("/api/price", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              bonds_content: bondsContent,
+              bonds_ext: bondsExt,
+              curve_content: curveContent,
+              curve_ext: curveExt
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            setStatus(data.error || "Pricing engine error.", "error");
+            return;
+          }
+          applyState({
+            metrics: data.metrics,
+            bonds: data.bonds,
+            valuations: data.valuations,
+            curve_points: data.curve_points || [],
+            selected_index: 0,
+            is_live_server: true
+          });
+          setStatus(`Priced ${data.valuations.length} bond(s) via live 28-digit Decimal engine.`, "info");
+        } catch (err) {
+          setStatus("Request failed: " + String(err), "error");
+        } finally {
+          els.btnRun.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

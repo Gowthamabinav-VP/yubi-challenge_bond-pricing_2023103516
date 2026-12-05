@@ -1,0 +1,3 @@
+isin,issuer,face_value,coupon_rate,frequency,day_count,business_day_rule,amortization,issue_date,maturity_date,settlement_date,market_ytm,market_clean_price
+INE001A07ST5,HDFC Tier-II,100000.00,0.0785,2,ACT/365F,MODIFIED_FOLLOWING,BULLET,2024-06-15,2034-06-15,2026-12-04,0.0762,
+INE002A08112,NABARD G-Sec,100000.00,0.0710,2,ACT/365F,MODIFIED_FOLLOWING,BULLET,2023-01-15,2030-01-15,2026-12-04,,99450.00
