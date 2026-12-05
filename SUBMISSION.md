@@ -1,8 +1,13 @@
 **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine
+
 **Candidate Name:** Gowtham Abinav V P
+
 **Institution & Roll Identifier:** College of Engineering, Guindy | 2023103516
-**GitHub Repository Link:** [Your Public GitHub URL]
-**Target Commit Hash:** [See Frozen Commit SHA Submitted to Coordinator]
+
+**GitHub Repository Link:** https://github.com/Gowthamabinav-VP/yubi-challenge_bond-pricing_2023103516.git
+
+**Target Commit Hash:** [PASTE_SHA_HERE]
+
 
 ---
 
@@ -59,7 +64,7 @@ Benchmarked on Python 3.11 with 28-digit `Decimal` across 10,000 heterogeneous b
 
 Software 28-digit `Decimal` `.ln()` and `.exp()` calls trade ~10x raw speed vs. hardware `float64`, and single-process Python faces GIL contention at 10x scale (100k+ bonds/sec). Scaling horizontally without losing decimal exactness can be achieved via `ProcessPoolExecutor` batch sharding or a Rust PyO3 extension using `rust_decimal`.
 
-## 8. AI Assistance Audit Log (Mandatory)
+## 8. AI Assistance Audit Log 
 
 LLM coding assistants accelerated boilerplate, Pydantic schemas, and test scaffolding. Manual quantitative verification caught and fixed two AI-introduced bugs:
 
